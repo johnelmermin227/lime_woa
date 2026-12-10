@@ -1,0 +1,59 @@
+; NvtNt36672a.inf — Novatek NT36672A touch (experimental, lime WOA)
+; Matches the ACPI device created by acpi/ssdt-touch.asl (_HID "NOV36672").
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = HidClass
+ClassGuid   = {745A17A0-74D3-11D0-B6FE-00A0C90F57DA}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = NvtNt36672a.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13   ; Driver Store
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+NvtNt36672a.sys = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTamd64,NTarm64
+
+[Standard.NTarm64]
+%DeviceName% = NvtInstall, ACPI\NOV36672
+
+; x64 target exists only so the package builds on x64 hosts for testing.
+[Standard.NTamd64]
+%DeviceName% = NvtInstall, ACPI\NOV36672
+
+[NvtInstall.NT]
+CopyFiles = NvtCopyFiles
+
+[NvtCopyFiles]
+NvtNt36672a.sys
+
+[NvtInstall.NT.Services]
+AddService = NvtNt36672a,0x00000002,NvtServiceInst
+
+[NvtServiceInst]
+DisplayName    = %ServiceName%
+ServiceType    = 1          ; kernel driver
+StartType      = 3          ; demand start
+ErrorControl   = 1
+ServiceBinary  = %13%\NvtNt36672a.sys
+
+[NvtInstall.NT.Wdf]
+KmdfService = NvtNt36672a, NvtKdfServiceInst
+
+[NvtKdfServiceInst]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+ProviderName    = "lime WOA project"
+ManufacturerName = "lime WOA project"
+DiskName        = "NT36672A Touch Installation Disk"
+DeviceName      = "Novatek NT36672A Touch Screen"
+ServiceName     = "NT36672A Touch"

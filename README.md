@@ -35,6 +35,8 @@ instead of ~300 MB).
 | `Resources/Scripts/mkbootimg.py` | AOSP boot-image packer |
 | `Resources/MuPatches/` | Patches applied to the Mu submodules during build |
 | `build_uefi.py`, `setup_env.sh`, `pip-requirements.txt` | Build driver and environment setup |
+| `drivers/` | **Experimental Windows-on-ARM drivers** (touch/wifi/audio) + ACPI samples — see [`drivers/README.md`](drivers/README.md) |
+| `docs/WINDOWS-DRIVERS.md` | Driver build/sign/test workflow |
 
 Submodules (pinned to the same SHAs as upstream Mu-Silicium):
 
