@@ -6,6 +6,9 @@ Custom + integrated Windows 10/11 ARM64 drivers for the Xiaomi Redmi 9T.
 |---|---|---|---|
 | **Touchscreen** | Novatek NT36672A (SPI) | **Custom KMDF driver** in this repo (`touch/`) — protocol is known from the Linux `novatek-nvt-ts` driver | ✅ tractable (weeks) |
 | **Wi-Fi (+BT)** | Qualcomm WCN3990 | **Integrate official Qualcomm drivers** — SD835 laptops (Asus NovaGo / HP Envy x2) shipped with the *same* WCN3990 chip; signed driver packages are archived by WOA-Project | ✅ tractable (days) |
+| **Bluetooth** | WCN3990 BT | Same reference packages as Wi-Fi (`bluetooth/`) — vendor transport + firmware, inbox BT stack does profiles | ✅ tractable (days) |
+| **Battery / charging** | PM6125 PMIC (SPMI) | Stage A: ACPI Control Method Battery via AML over SPMI (proven on j606f, same SoC); Stage B: custom KMDF charger/Type-C driver modeled on topaz's `TopazBattery` (`battery/`) | ✅ tractable (days→weeks) |
+| **GPU** | Adreno 610 | Port topaz-woa's proven A610 stack: WDDM KMD (`TopazGpuW`→`LimeGpuW`) + Mesa freedreno/d3d10umd UMD + "GPU0" UEFI framebuffer handoff (`gpu/`) | ⚠️ big but proven (weeks–months) |
 | **Audio** | WCD9375 codec + SoundWire | **Staged roadmap** (`audio/`) — Windows has no third-party SoundWire framework; validate PortCls first, then adapt Qualcomm audio stack | ⚠️ hard (months) |
 
 > These are **experimental** drivers. Test on a device you can recover
@@ -18,7 +21,10 @@ Custom + integrated Windows 10/11 ARM64 drivers for the Xiaomi Redmi 9T.
 drivers/
 ├── touch/NvtNt36672a/   Custom KMDF+VHF touchscreen driver (skeleton → implement)
 ├── wifi/                WCN3990 integration guide (official driver reuse)
-├── audio/               WCD9375/SoundWire roadmap + PortCls test-tone skeleton
+├── bluetooth/           WCN3990 BT integration guide (same driver packages)
+├── battery/             PM6125 battery/charging roadmap (+ ACPI CM battery)
+├── gpu/                 Adreno 610 port plan (topaz-woa stack → LimeGpuW + Mesa)
+├── audio/               WCD9375/SoundWire staged roadmap + PortCls test-tone plan
 └── acpi/                SSDT samples the UEFI firmware must expose to Windows
 ```
 
@@ -28,10 +34,13 @@ Build/sign/test workflow lives in [`../docs/WINDOWS-DRIVERS.md`](../docs/WINDOWS
 
 1. **Wi-Fi first** — least code, biggest UX win. Extract the reference driver
    package, adapt the INF/ACPI IDs, install with `pnputil`.
-2. **Touchscreen second** — bring up with polling (no IRQ wiring needed),
+2. **Battery + Bluetooth next** — ACPI CM battery for charge % (days), then
+   the BT package from the same Qualcomm reference set.
+3. **Touchscreen** — bring up with polling (no IRQ wiring needed),
    then switch to the GPIO interrupt. Needs the Qualcomm SPI (SPB) controller
    driver to be working first (same reference-driver source).
-3. **Audio last** — start with USB audio (inbox driver) for daily use; work the
+4. **GPU** — follow `gpu/README.md` (port topaz-woa's stages G1→G4).
+5. **Audio last** — start with USB audio (inbox driver) for daily use; work the
    SoundWire problem in the background.
 
 ## Hardware facts we have
