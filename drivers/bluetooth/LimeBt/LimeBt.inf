@@ -1,0 +1,50 @@
+; LimeBt.inf — Qualcomm WCN3990 Bluetooth (lime, SM6115)
+; Matches ACPI\LIME0005 (ssdt-wlan.asl). Class = System, GENI UART3,
+; BT_EN GPIO87, skip TLV patches on ROM 0x00000102, optional EDL_WRITE_BDADDR,
+; IOCTL_BTHX_* + \\.\LimeBt.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = LimeBt.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+LimeBt.sys = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTarm64
+
+[Standard.NTarm64]
+%DeviceName% = LimeBtInstall, ACPI\LIME0005
+
+[LimeBtInstall.NT]
+CopyFiles = LimeBtCopyFiles
+
+[LimeBtCopyFiles]
+LimeBt.sys
+
+[LimeBtInstall.NT.Services]
+AddService = LimeBt,0x00000002,LimeBtServiceInst
+
+[LimeBtServiceInst]
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\LimeBt.sys
+LoadOrderGroup = Filter
+
+[Strings]
+ProviderName   = "Lime WOA"
+ManufacturerName = "Lime WOA"
+DiskName       = "LimeBt Installation Disk"
+DeviceName     = "Qualcomm WCN3990 Bluetooth UART (SM6115, Redmi 9T)"

@@ -24,6 +24,8 @@
   SKUID_IDENTIFIER               = DEFAULT
   FLASH_DEFINITION               = limePkg/lime.fdf
   USE_CUSTOM_DISPLAY_DRIVER      = 0
+  ENABLE_LIME_ACPI               = 1
+  ENABLE_LIME_GPU_ACPI           = 1
 
 !include KamortaPkg/KamortaPkg.dsc.inc
 
@@ -76,3 +78,6 @@
   # ACPI Tables
   #
   lime/AcpiTables.inf
+!if $(ENABLE_LIME_ACPI) == 1
+  limePkg/Drivers/LimeAcpiDxe/LimeAcpiDxe.inf
+!endif

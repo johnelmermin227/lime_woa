@@ -1,0 +1,55 @@
+; LimeTouch.inf — Novatek NT36672A SPI Touch Controller (lime, SM6115)
+; Matches ACPI\LIME0001 (ssdt-touch.asl). KMDF + VHF HID minidriver.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = LimeTouch.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+LimeTouch.sys = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTarm64
+
+[Standard.NTarm64]
+%DeviceName% = LimeTouchInstall, ACPI\LIME0001
+
+[LimeTouchInstall.NT]
+CopyFiles = LimeTouchCopyFiles
+
+[LimeTouchCopyFiles]
+LimeTouch.sys
+
+[LimeTouchInstall.NT.Services]
+AddService = LimeTouch,0x00000002,LimeTouchServiceInst
+
+[LimeTouchServiceInst]
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\LimeTouch.sys
+LoadOrderGroup = Filter
+StartName      = Service
+
+[LimeTouchInstall.NT.HW]
+AddReg = LimeTouchHWReg
+
+[LimeTouchHWReg]
+HKR,,"LowerFilters",0x00010000,"vhf"
+
+[Strings]
+ProviderName   = "Lime WOA"
+ManufacturerName = "Lime WOA"
+DiskName       = "LimeTouch Installation Disk"
+DeviceName     = "Novatek NT36672A SPI Touch Controller (Redmi 9T)"

@@ -1,0 +1,50 @@
+; LimeWifi.inf — Qualcomm WCN3990 Wi-Fi stage-1 bring-up (lime, SM6115)
+; Matches ACPI\LIME0004 (ssdt-wlan.asl). Class = System, MPSS PAS 4,
+; PM6125 rail probe, SMEM/SMP2P, SNOC 0x0C800000, 12 CE IRQs, fallback MAC,
+; \\.\LimeWifi. Not a full NDIS/ath10k driver.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = LimeWifi.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+LimeWifi.sys = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTarm64
+
+[Standard.NTarm64]
+%DeviceName% = LimeWifiInstall, ACPI\LIME0004
+
+[LimeWifiInstall.NT]
+CopyFiles = LimeWifiCopyFiles
+
+[LimeWifiCopyFiles]
+LimeWifi.sys
+
+[LimeWifiInstall.NT.Services]
+AddService = LimeWifi,0x00000002,LimeWifiServiceInst
+
+[LimeWifiServiceInst]
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\LimeWifi.sys
+LoadOrderGroup = Filter
+
+[Strings]
+ProviderName   = "Lime WOA"
+ManufacturerName = "Lime WOA"
+DiskName       = "LimeWifi Installation Disk"
+DeviceName     = "Qualcomm WCN3990 SNOC Wi-Fi (SM6115, Redmi 9T)"
