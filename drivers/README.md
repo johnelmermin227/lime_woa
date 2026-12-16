@@ -1,15 +1,16 @@
 # Windows on ARM drivers for `lime` (experimental)
 
-Custom + integrated Windows 10/11 ARM64 drivers for the Xiaomi Redmi 9T.
+Custom + integrated Windows 10/11 ARM64 drivers for the Xiaomi Redmi 9T
+(Qualcomm SM6115 / Snapdragon 662, Kamorta).
 
-| Driver | Hardware | Strategy | Feasibility |
-|---|---|---|---|
-| **Touchscreen** | Novatek NT36672A (SPI) | **Custom KMDF driver** in this repo (`touch/`) — protocol is known from the Linux `novatek-nvt-ts` driver | ✅ tractable (weeks) |
-| **Wi-Fi (+BT)** | Qualcomm WCN3990 | **Integrate official Qualcomm drivers** — SD835 laptops (Asus NovaGo / HP Envy x2) shipped with the *same* WCN3990 chip; signed driver packages are archived by WOA-Project | ✅ tractable (days) |
-| **Bluetooth** | WCN3990 BT | Same reference packages as Wi-Fi (`bluetooth/`) — vendor transport + firmware, inbox BT stack does profiles | ✅ tractable (days) |
-| **Battery / charging** | PM6125 PMIC (SPMI) | Stage A: ACPI Control Method Battery via AML over SPMI (proven on j606f, same SoC); Stage B: custom KMDF charger/Type-C driver modeled on topaz's `TopazBattery` (`battery/`) | ✅ tractable (days→weeks) |
-| **GPU** | Adreno 610 | Port topaz-woa's proven A610 stack: WDDM KMD (`TopazGpuW`→`LimeGpuW`) + Mesa freedreno/d3d10umd UMD + "GPU0" UEFI framebuffer handoff (`gpu/`) | ⚠️ big but proven (weeks–months) |
-| **Audio** | WCD9375 codec + SoundWire | **Staged roadmap** (`audio/`) — Windows has no third-party SoundWire framework; validate PortCls first, then adapt Qualcomm audio stack | ⚠️ hard (months) |
+| Driver | Hardware | ACPI | Strategy | Status |
+|---|---|---|---|---|
+| **Touchscreen** | Novatek NT36672A (SPI) | `ACPI\LIME0001` | Custom KMDF+VHF (`touch/LimeTouch/`) — full-duplex GENI SPI, host-download FW | ✅ implemented |
+| **Wi-Fi** | Qualcomm WCN3990 | `ACPI\LIME0004` | Stage-1 bring-up (`wifi/LimeWifi/`) — MPSS PAS 4, SNOC, 12 CE IRQs, `\\.\LimeWifi` | ✅ stage-1 |
+| **Bluetooth** | WCN3990 BT | `ACPI\LIME0005` | Stage-1 (`bluetooth/LimeBt/`) — GENI UART3, BT_EN GPIO87, `\\.\LimeBt` | ✅ stage-1 |
+| **Battery** | PMI632 PMIC (SPMI) | `ACPI\LIME0002` + `ACPI0003` | KMDF battc miniclass (`battery/LimeBattery/`) — SPMI v5 observer, ATL LUT; SSDT also feeds inbox `cmbatt.sys` | ✅ implemented |
+| **GPU** | Adreno 610 | `ACPI\LIME0003` | WDDM 1.3 KMD (`gpu/LimeGpu/`) + Mesa freedreno UMD (`gpu/mesa-overlay/`) | ✅ implemented |
+| **Audio** | WCD9375 codec + SoundWire | `ACPI\LIME0006` | Stage-1 (`audio/LimeAudio/`) — ADSP PAS 1, WCD9375 reset, WSA8815 probe | ✅ stage-1 |
 
 > These are **experimental** drivers. Test on a device you can recover
 > (unlocked bootloader, `fastboot boot`), enable test signing only on a
@@ -19,45 +20,44 @@ Custom + integrated Windows 10/11 ARM64 drivers for the Xiaomi Redmi 9T.
 
 ```
 drivers/
-├── touch/NvtNt36672a/   Custom KMDF+VHF touchscreen driver (skeleton → implement)
-├── wifi/                WCN3990 integration guide (official driver reuse)
-├── bluetooth/           WCN3990 BT integration guide (same driver packages)
-├── battery/             PM6125 battery/charging roadmap (+ ACPI CM battery)
-├── gpu/                 Adreno 610 port plan (topaz-woa stack → LimeGpuW + Mesa)
-├── audio/               WCD9375/SoundWire staged roadmap + PortCls test-tone plan
-└── acpi/                SSDT samples the UEFI firmware must expose to Windows
+├── common/                Shared headers (lime_hw.h, lime_smc.h/.asm, lime_log.h, lime_rpm.h)
+├── acpi/                  Custom SSDT sources (ssdt-*.asl) + build scripts
+├── touch/LimeTouch/       KMDF+VHF NT36672A touchscreen driver
+├── wifi/LimeWifi/         WCN3990 Wi-Fi stage-1 bring-up
+├── bluetooth/LimeBt/      WCN3990 BT stage-1 bring-up
+├── battery/LimeBattery/   PMI632 battc miniclass battery driver
+├── gpu/LimeGpu/           Adreno 610 WDDM 1.3 KMD
+├── gpu/mesa-overlay/      Mesa freedreno UMD (max8rr8/mesa@viogpu_win)
+├── audio/LimeAudio/       LPASS/WCD9375 stage-1 bring-up
+├── LimeDrivers.sln        Visual Studio solution (all 6 drivers)
+├── build_drivers.ps1      msbuild wrapper → dist\
+└── install_drivers.ps1    pnputil installer
 ```
 
 Build/sign/test workflow lives in [`../docs/WINDOWS-DRIVERS.md`](../docs/WINDOWS-DRIVERS.md).
 
-## Order of work (recommended)
+## ACPI
 
-1. **Wi-Fi first** — least code, biggest UX win. Extract the reference driver
-   package, adapt the INF/ACPI IDs, install with `pnputil`.
-2. **Battery + Bluetooth next** — ACPI CM battery for charge % (days), then
-   the BT package from the same Qualcomm reference set.
-3. **Touchscreen** — bring up with polling (no IRQ wiring needed),
-   then switch to the GPIO interrupt. Needs the Qualcomm SPI (SPB) controller
-   driver to be working first (same reference-driver source).
-4. **GPU** — follow `gpu/README.md` (port topaz-woa's stages G1→G4).
-5. **Audio last** — start with USB audio (inbox driver) for daily use; work the
-   SoundWire problem in the background.
+Custom SSDTs in `acpi/` are compiled to `Platforms/Xiaomi/limePkg/AcpiTables/*.aml`
+by `DeviceBuild.py` (or `acpi/build_acpi.sh`) and installed at boot by
+`LimeAcpiDxe` from the `LimeAcpiTables` FREEFORM FFS. Validate with
+`python3 scripts/validate_acpi.py`.
 
-## Hardware facts we have
+## Hardware facts
 
-* **NT36672A** — Novatek NT36xxx family, firmware-in-flash (no boot-time
-  download needed, unlike NT36536). Point data = **65-byte frames**, 10
-  fingers, 6 bytes/finger (id/status, x, y, area, pressure). See
-  `touch/NvtNt36672a/NvtProtocol.h` for the frame layout and references.
-* **WCN3990** — 2×2 802.11ac + BT5 combo; used by Snapdragon 835/845-era
-  devices with **working Windows drivers**.
-* **WCD9375** — SoundWire (SWIM) codec behind the LPASS macro; no public
-  Windows driver source exists for this codec.
+* **NT36672A** — 65-byte frames, 10 fingers, 1080x2340. FW:
+  `novatek_ts_tianma_fw.bin` / `nt33672d_xinli_novatek_ts_fw.bin` (139,264 B).
+* **WCN3990** — 2×2 802.11ac + BT5 combo; SNOC 0x0C800000, MSA 0x51900000.
+* **WCD9375** — SoundWire codec behind LPASS macro; ADSP PAS 1. PCM requires
+  the ADSP CDC-DMA fix (see `audio/LimeAudio/LimeAudio.c`).
+* **PMI632** — BN62 6000 mAh HV 4.45 V pack, 5992 mAh FCC, 3870 mV nominal.
+* **Adreno 610** — chip 0x06010000, GMEM 0x21000, hbb 14 → UBWC 0x0B,
+  300 MHz default / ≤950 MHz cap, zap PAS 13 at 0x55A15000.
 
 ## Prior art (read before writing code)
 
-* [WOA-Project/Qualcomm-Reference-Drivers](https://github.com/WOA-Project/Qualcomm-Reference-Drivers) — signed reference drivers (SD835/850, SD8cx, SD7c) from Windows Update
+* [WOA-Project/Qualcomm-Reference-Drivers](https://github.com/WOA-Project/Qualcomm-Reference-Drivers) — signed reference drivers
 * [WOA-Project/FakeTouch](https://github.com/WOA-Project/FakeTouch) — touch driver skeleton template
-* [WOA-Project/STTouch](https://github.com/WOA-Project/STTouch) and [SynapticsTouch](https://github.com/1010at/SynapticsTouch) — real KMDF touch drivers (HID minidriver pattern)
-* Linux [`novatek-nvt-ts.c`](https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git/tree/drivers/input/touchscreen/novatek-nvt-ts.c) + [NT36xxx patch series](https://lkml.iu.edu/hypermail/linux/kernel/2010.2/01334.html) — the protocol reference for the touch driver
-* WDK samples: `msvad` (virtual audio), `vhf` (virtual HID), SPB client docs
+* Linux `sm6115.dtsi`, `gpucc-sm6115.c`, `a6xx_gpu.c` — GPU clock/UBWC reference
+* `HJD-Dev365/lime-mainline` (GPL-2.0 drivers / MIT docs) — hardware behavior reference (clean-room)
+* `MakrSas/topaz-woa` (no root LICENSE) — SM6225 WoA patterns (clean-room only)

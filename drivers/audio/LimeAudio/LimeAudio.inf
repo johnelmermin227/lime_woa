@@ -1,0 +1,50 @@
+; LimeAudio.inf — Qualcomm SM6115 LPASS / WCD9375 Audio stage-1 (lime)
+; Matches ACPI\LIME0006 (ssdt-audio.asl). Class = System, ADSP PAS 1,
+; PM6125 rail probe, opt-in audio.rpm, WCD9375 rst GPIO92, SWR0/SWR1/macro
+; probe, SE1 I2C1 WSA8815 probe.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = System
+ClassGuid   = {4D36E97D-E325-11CE-BFC1-08002BE10318}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = LimeAudio.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+LimeAudio.sys = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTarm64
+
+[Standard.NTarm64]
+%DeviceName% = LimeAudioInstall, ACPI\LIME0006
+
+[LimeAudioInstall.NT]
+CopyFiles = LimeAudioCopyFiles
+
+[LimeAudioCopyFiles]
+LimeAudio.sys
+
+[LimeAudioInstall.NT.Services]
+AddService = LimeAudio,0x00000002,LimeAudioServiceInst
+
+[LimeAudioServiceInst]
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\LimeAudio.sys
+LoadOrderGroup = Filter
+
+[Strings]
+ProviderName   = "Lime WOA"
+ManufacturerName = "Lime WOA"
+DiskName       = "LimeAudio Installation Disk"
+DeviceName     = "Qualcomm SM6115 LPASS / WCD9375 Audio (Redmi 9T)"

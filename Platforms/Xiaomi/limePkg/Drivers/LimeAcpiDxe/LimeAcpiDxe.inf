@@ -1,0 +1,34 @@
+##
+#  Installs custom Xiaomi Redmi 9T (lime) ACPI SSDT tables from LimeAcpiTables.
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010017
+  BASE_NAME                      = LimeAcpiDxe
+  FILE_GUID                      = 8A7E2D4C-3F19-4C8B-A612-5D90E1B4732A
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = LimeAcpiDxeInitialize
+
+[Sources]
+  LimeAcpiDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+
+[LibraryClasses]
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiRuntimeServicesTableLib
+
+[Protocols]
+  gEfiAcpiTableProtocolGuid
+  gEfiFirmwareVolume2ProtocolGuid
+
+[Depex]
+  gEfiAcpiTableProtocolGuid

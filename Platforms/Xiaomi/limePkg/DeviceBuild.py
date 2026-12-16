@@ -164,6 +164,45 @@ class PlatformBuilder (UefiBuilder, BuildSettingsManager):
         return 0
 
     def PlatformPreBuild (self):
+        enable_acpi = self.env.GetValue ("BLD_*_ENABLE_LIME_ACPI", "1")
+        if str (enable_acpi).strip () == "0":
+            logging.info ("ENABLE_LIME_ACPI=0: skipping custom lime SSDT compilation.")
+            return 0
+
+        import shutil
+        import subprocess
+
+        root = Path (CommonPlatform.WorkspaceRoot)
+        src_dir = root / "drivers" / "acpi"
+        out_dir = root / "Platforms" / "Xiaomi" / "limePkg" / "AcpiTables"
+        out_dir.mkdir (parents=True, exist_ok=True)
+
+        tables = ["ssdt-battery", "ssdt-touch", "ssdt-wlan", "ssdt-audio"]
+        enable_gpu = self.env.GetValue ("BLD_*_ENABLE_LIME_GPU_ACPI", "1")
+        if str (enable_gpu).strip () != "0":
+            tables.append ("ssdt-gpu")
+
+        iasl = shutil.which ("iasl")
+        for name in tables:
+            asl_path = src_dir / f"{name}.asl"
+            aml_prefix = out_dir / name
+            aml_path = out_dir / f"{name}.aml"
+            if not asl_path.is_file ():
+                logging.error (f"Missing custom ACPI source: {asl_path}")
+                return 1
+            if aml_path.is_file () and aml_path.stat ().st_mtime >= asl_path.stat ().st_mtime:
+                continue
+            if not iasl:
+                logging.error (
+                    "iasl (ACPICA compiler) not found in PATH and compiled AML is missing. "
+                    "Install acpica-tools (or re-run setup_env.sh), or run drivers/acpi/build_acpi.sh first."
+                )
+                return 1
+            logging.info (f"Compiling {asl_path.relative_to (root)} -> {aml_path.relative_to (root)}")
+            res = subprocess.run ([iasl, "-ve", "-p", str (aml_prefix), str (asl_path)])
+            if res.returncode != 0 or not aml_path.is_file ():
+                logging.error (f"iasl failed compiling {asl_path} (exit {res.returncode})")
+                return res.returncode or 1
         return 0
 
     def PlatformPostBuild (self):

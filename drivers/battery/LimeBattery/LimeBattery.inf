@@ -1,0 +1,50 @@
+; LimeBattery.inf — PMI632 Battery (lime, SM6115)
+; Matches ACPI\LIME0002 (ssdt-battery.asl). KMDF battc miniclass.
+; Exact _HID match preempts inbox cmbatt.sys (which binds via _CID PNP0C0A),
+; preventing duplicate batteries.
+
+[Version]
+Signature   = "$WINDOWS NT$"
+Class       = Battery
+ClassGuid   = {72691a64-f345-4d0c-92c3-d4131f45a0b6}
+Provider    = %ProviderName%
+DriverVer   = 12/10/2026,1.0.0.0
+CatalogFile = LimeBattery.cat
+PnpLockdown = 1
+
+[DestinationDirs]
+DefaultDestDir = 13
+
+[SourceDisksNames]
+1 = %DiskName%,,,
+
+[SourceDisksFiles]
+LimeBattery.sys = 1,,
+
+[Manufacturer]
+%ManufacturerName% = Standard,NTarm64
+
+[Standard.NTarm64]
+%DeviceName% = LimeBatteryInstall, ACPI\LIME0002
+
+[LimeBatteryInstall.NT]
+CopyFiles = LimeBatteryCopyFiles
+
+[LimeBatteryCopyFiles]
+LimeBattery.sys
+
+[LimeBatteryInstall.NT.Services]
+AddService = LimeBattery,0x00000002,LimeBatteryServiceInst
+
+[LimeBatteryServiceInst]
+ServiceType    = 1
+StartType      = 3
+ErrorControl   = 1
+ServiceBinary  = %12%\LimeBattery.sys
+LoadOrderGroup = Filter
+
+[Strings]
+ProviderName   = "Lime WOA"
+ManufacturerName = "Lime WOA"
+DiskName       = "LimeBattery Installation Disk"
+DeviceName     = "Redmi 9T BN62 6000 mAh Battery (PMI632)"

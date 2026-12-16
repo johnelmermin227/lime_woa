@@ -38,29 +38,37 @@ lime development is meant to happen — update this file as things change.
 | Fingerprint Sensor   |              | ❌    |
 | NFC Sensor           |              | ❌    |
 | Temperature Sensor   |              | ❌    |
-| Battery              |              | ❌    |
+| Battery              | ACPI SSDT + LimeBattery miniclass (PMI632 SPMI v5, ATL LUT) | 🟡 implemented, needs on-device validation |
 | USB Host Mode        |              | ✅    |
 | USB Device Mode      |              | ❌    |
 | USB Power Delivery   |              | ✅    |
-| Charging             |              | ❌    |
-| WLAN                 |              | ❌    |
+| Charging             | SMB5 via SSDT/LimeBattery; set `EnableChargerWdog = 0` in `QcomChargerCfg.cfg` | 🟡 implemented |
+| WLAN                 | LimeWifi stage-1 bring-up (WCN3990 SNOC, MPSS PAS 4) | 🟡 stage-1 |
 | CPU                  |              | ✅    |
-| Touchscreen          |              | ❌    |
-| Bluetooth            |              | ❌    |
+| Touchscreen          | LimeTouch KMDF+VHF (NT36672A SPI, 1080x2340, 10 contacts) | 🟡 implemented |
+| Bluetooth            | LimeBt stage-1 (WCN3990 UART3, ROM 0x00000102) | 🟡 stage-1 |
 | GPS                  |              | ❌    |
-| Speakers             |              | ❌    |
+| Speakers             | LimeAudio stage-1 (WCD9375, ADSP PAS 1); PCM needs ADSP CDC-DMA fix | 🟡 stage-1 |
 | 3.5mm Audio Jack     |              | ❌    |
 | Microphone           |              | ❌    |
-| GPU                  |              | ❌    |
+| GPU                  | LimeGpu WDDM 1.3 + Mesa freedreno UMD (Adreno 610) | 🟡 implemented |
 | Camera               |              | ❌    |
 | Mobile Data          |              | ❌    |
 | Display              |              | ✅    |
 | Vibration            |              | ❌    |
 
+## Custom ACPI & drivers (this branch)
+
+- 5 custom SSDTs in `drivers/acpi/` (`LIME0001..LIME0006`, rev 2) compiled by
+  `DeviceBuild.py` and installed by `LimeAcpiDxe` — see `drivers/README.md`.
+- 6 ARM64 drivers in `drivers/` (touch, battery, GPU, Wi-Fi, BT, audio) —
+  see `docs/WINDOWS-DRIVERS.md` for build/sign/install.
+- Validate ACPI: `python3 scripts/validate_acpi.py`.
+
 ## Suggested priorities for lime_woa
 
-1. Battery / charging (SPMI PMIC — see the Kamorta-based `j606f` port's AML work)
-2. Touchscreen (TSC0 / I2C HID descriptor in ACPI)
-3. Side buttons under Windows (keypad → ACPI/Windows driver mapping)
-4. SD card fix (SDCC init targets eMMC instead of SD)
-5. WLAN/BT (WCN399x firmware handoff)
+1. On-device validation of battery (83% static fix), touch, and GPU bring-up
+2. Side buttons under Windows (keypad → ACPI/Windows driver mapping)
+3. SD card fix (SDCC init targets eMMC instead of SD)
+4. WLAN/BT full NDIS stack (beyond stage-1 bring-up)
+5. Audio PCM (ADSP CDC-DMA fix)

@@ -9,3 +9,10 @@ BootShim.elf
 
 Mu-*.*
 *:Zone.Identifier
+
+Platforms/Xiaomi/limePkg/AcpiTables/*.aml
+drivers/dist
+drivers/**/.vs
+drivers/**/ARM64
+drivers/**/x64
+drivers/**/*.user

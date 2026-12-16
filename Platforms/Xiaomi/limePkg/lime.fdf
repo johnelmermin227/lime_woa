@@ -94,6 +94,19 @@ READ_LOCK_STATUS   = TRUE
   INF MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
   INF MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
   INF RuleOverride = ACPITABLE lime/AcpiTables.inf
+!if $(ENABLE_LIME_ACPI) == 1
+  INF limePkg/Drivers/LimeAcpiDxe/LimeAcpiDxe.inf
+  FILE FREEFORM = 6B4C8E21-9A3F-4D17-B285-C910E4F76115 {
+    SECTION RAW = limePkg/AcpiTables/ssdt-battery.aml
+    SECTION RAW = limePkg/AcpiTables/ssdt-touch.aml
+    SECTION RAW = limePkg/AcpiTables/ssdt-wlan.aml
+    SECTION RAW = limePkg/AcpiTables/ssdt-audio.aml
+!if $(ENABLE_LIME_GPU_ACPI) == 1
+    SECTION RAW = limePkg/AcpiTables/ssdt-gpu.aml
+!endif
+    SECTION UI = "LimeAcpiTables"
+  }
+!endif
 
   # Device Tree
   #INF EmbeddedPkg/Drivers/DtPlatformDxe/DtPlatformDxe.inf
