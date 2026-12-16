@@ -67,11 +67,17 @@ python3 build_uefi.py -d lime  # add -r DEBUG for a debug build
 Output: **`Mu-lime.img`** (Android boot image: BootShim + `SILICIUM_UEFI.fd`,
 gzip-compressed, DTB appended, header v1).
 
-Boot it on the device (unlocked bootloader, fastboot mode):
+## Testing on-device
 
-```bash
-fastboot boot Mu-lime.img
-```
+The Redmi 9T bootloader may not implement `fastboot boot` (it can respond
+`Unknown command` even when the bootloader is unlocked). Do not assume that
+unlocking enables temporary boot, and do not blindly `fastboot flash` this
+image: it replaces a boot partition and can prevent Android from booting.
+
+Before testing, identify the device's boot-slot/partition layout and follow a
+lime-specific Windows-on-ARM flashing/recovery procedure. Back up the original
+boot image and confirm you can restore it before writing any partition. The
+image produced here is `Mu-lime.img`; it is not a recovery image.
 
 ### Windows
 

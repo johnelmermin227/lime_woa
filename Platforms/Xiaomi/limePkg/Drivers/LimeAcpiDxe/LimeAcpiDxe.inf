@@ -31,4 +31,4 @@
   gEfiFirmwareVolume2ProtocolGuid
 
 [Depex]
-  gEfiAcpiTableProtocolGuid
+  gEfiAcpiTableProtocolGuid AND gEfiFirmwareVolume2ProtocolGuid

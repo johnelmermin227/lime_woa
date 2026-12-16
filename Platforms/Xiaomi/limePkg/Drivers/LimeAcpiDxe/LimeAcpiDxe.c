@@ -134,8 +134,8 @@ LimeAcpiDxeInitialize (
 
   Status = LocateLimeAcpiFv (&Fv);
   if (EFI_ERROR (Status)) {
-    DEBUG ((DEBUG_WARN, "LimeAcpiDxe: No LimeAcpiTables FFS found (%r); skipping.\n", Status));
-    return EFI_SUCCESS;
+    DEBUG ((DEBUG_ERROR, "LimeAcpiDxe: No LimeAcpiTables FFS found (%r); custom SSDTs will not be installed.\n", Status));
+    return Status;
   }
 
   SkipGpu   = IsGpuAcpiDisabled ();
@@ -202,5 +202,10 @@ LimeAcpiDxeInitialize (
   }
 
   DEBUG ((DEBUG_INFO, "LimeAcpiDxe: Installed %u custom SSDT table(s).\n", (UINT32)Installed));
+  if (Installed == 0) {
+    DEBUG ((DEBUG_ERROR, "LimeAcpiDxe: No custom SSDT tables were installed.\n"));
+    return EFI_NOT_FOUND;
+  }
+
   return EFI_SUCCESS;
 }
