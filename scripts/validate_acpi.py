@@ -134,8 +134,10 @@ def main():
     if iasl:
         import tempfile
         with tempfile.TemporaryDirectory() as td:
-            for fname in EXPECTED:
-                src = ACPI_DIR / fname
+            # Compile every source, including bus/controller SSDTs which do not
+            # use the same per-device MMIO/GSIV uniqueness checks below.
+            for src in sorted(ACPI_DIR.glob("ssdt-*.asl")):
+                fname = src.name
                 prefix = Path(td) / fname.replace(".asl", "")
                 r = subprocess.run([iasl, "-ve", "-p", str(prefix), str(src)],
                                    capture_output=True, text=True)

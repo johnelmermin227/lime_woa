@@ -12,7 +12,8 @@ if (-not $Iasl) {
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
-$Tables = @("ssdt-battery", "ssdt-touch", "ssdt-gpu", "ssdt-wlan", "ssdt-audio")
+# Controller namespace must be compiled first for client-table load order.
+$Tables = @("ssdt-buses", "ssdt-battery", "ssdt-touch", "ssdt-gpu", "ssdt-wlan", "ssdt-audio")
 foreach ($t in $Tables) {
     $src = Join-Path $SrcDir "$t.asl"
     $pfx = Join-Path $OutDir $t
