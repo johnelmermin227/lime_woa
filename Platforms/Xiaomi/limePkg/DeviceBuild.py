@@ -177,7 +177,8 @@ class PlatformBuilder (UefiBuilder, BuildSettingsManager):
         out_dir = root / "Platforms" / "Xiaomi" / "limePkg" / "AcpiTables"
         out_dir.mkdir (parents=True, exist_ok=True)
 
-        tables = ["ssdt-battery", "ssdt-touch", "ssdt-wlan", "ssdt-audio"]
+        # Install bus/controller namespace before client SSDTs that depend on it.
+        tables = ["ssdt-buses", "ssdt-battery", "ssdt-touch", "ssdt-wlan", "ssdt-audio"]
         enable_gpu = self.env.GetValue ("BLD_*_ENABLE_LIME_GPU_ACPI", "1")
         if str (enable_gpu).strip () != "0":
             tables.append ("ssdt-gpu")

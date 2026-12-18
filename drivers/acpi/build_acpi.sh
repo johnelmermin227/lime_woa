@@ -14,7 +14,8 @@ fi
 
 mkdir -p "${OUT_DIR}"
 
-TABLES=(ssdt-battery ssdt-touch ssdt-gpu ssdt-wlan ssdt-audio)
+# Controller namespace must be compiled first for client-table load order.
+TABLES=(ssdt-buses ssdt-battery ssdt-touch ssdt-gpu ssdt-wlan ssdt-audio)
 for t in "${TABLES[@]}"; do
     echo "Compiling ${t}.asl -> Platforms/Xiaomi/limePkg/AcpiTables/${t}.aml"
     iasl -ve -p "${OUT_DIR}/${t}" "${SRC_DIR}/${t}.asl"

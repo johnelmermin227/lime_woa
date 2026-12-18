@@ -97,6 +97,8 @@ READ_LOCK_STATUS   = TRUE
 !if $(ENABLE_LIME_ACPI) == 1
   INF limePkg/Drivers/LimeAcpiDxe/LimeAcpiDxe.inf
   FILE FREEFORM = 6B4C8E21-9A3F-4D17-B285-C910E4F76115 {
+    # Bus/controller namespace first; client SSDTs follow.
+    SECTION RAW = limePkg/AcpiTables/ssdt-buses.aml
     SECTION RAW = limePkg/AcpiTables/ssdt-battery.aml
     SECTION RAW = limePkg/AcpiTables/ssdt-touch.aml
     SECTION RAW = limePkg/AcpiTables/ssdt-wlan.aml

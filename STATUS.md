@@ -59,7 +59,8 @@ lime development is meant to happen — update this file as things change.
 
 ## Custom ACPI & drivers (this branch)
 
-- 5 custom SSDTs in `drivers/acpi/` (`LIME0001..LIME0006`, rev 2) compiled by
+- 6 custom SSDTs in `drivers/acpi/` (including `ssdt-buses.asl` for Qualcomm
+  controller namespace and `LIME0001..LIME0006` device tables, rev 2) compiled by
   `DeviceBuild.py` and installed by `LimeAcpiDxe` — see `drivers/README.md`.
 - 6 ARM64 drivers in `drivers/` (touch, battery, GPU, Wi-Fi, BT, audio) —
   see `docs/WINDOWS-DRIVERS.md` for build/sign/install.
