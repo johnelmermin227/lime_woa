@@ -74,6 +74,9 @@
   ConfigurationMapLib|limePkg/Library/ConfigurationMapLib/ConfigurationMapLib.inf
 
 [Components]
+  # Keep QUPv3 serial-engine clocks enabled for OS SPI/I2C drivers.
+  KamortaPkg/Drivers/QupClockOnDxe/QupClockOnDxe.inf
+
   #
   # ACPI Tables
   #

@@ -1,0 +1,43 @@
+## @file
+#  Leaves bengal QUPv3 GENI clocks enabled for the Windows SPI drivers.
+#  v3: writes the QupClkStatus marker variable + \QUPCLK.TXT on the ESP
+#      (read on the phone with QupClkCheck.cmd - no .NET needed).
+#
+#  SPDX-License-Identifier: MIT
+##
+
+[Defines]
+  INF_VERSION                    = 0x0001001B
+  BASE_NAME                      = QupClockOnDxe
+  FILE_GUID                      = 8A5B3C1D-2E4F-4A6B-9C8D-0E1F2A3B4C5D
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 3.0
+  ENTRY_POINT                    = QupClockOnDxeEntry
+
+[Sources]
+  QupClockOnDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  QcomPkg/QcomPkg.dec
+
+[LibraryClasses]
+  UefiDriverEntryPoint
+  UefiBootServicesTableLib
+  UefiRuntimeServicesTableLib
+  DebugLib
+  PrintLib
+  BaseLib
+
+[Protocols]
+  gEfiClockProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+
+[Guids]
+  gEfiEventReadyToBootGuid
+
+# Mu's BaseTools reject DXE drivers without a [Depex]. Depending on the
+# clock protocol itself also guarantees we dispatch AFTER ClockDxe has
+# installed it - LocateProtocol in the entry point can never miss.
+[Depex]
+  gEfiClockProtocolGuid
